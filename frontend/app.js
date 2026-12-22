@@ -19,13 +19,6 @@ async function api(path,data,method=data?'POST':'GET'){
  if(!res.ok){if(res.status===401&&user){user=null;apps=[];chatId=null;after='route:'+route();go('Ingresar')}throw Error(value.error)}
  return value
 }
-function show(html,cls=''){
- chatId=null
- modal.className=cls
- modal.innerHTML=btn('','close','x','close')+html+'<p id="error" role="alert"></p>'
- if(!modal.open)modal.showModal()
- modal.scrollTop=0
-}
 function showPage(html,back='Inicio',cls=''){
  if(modal.open)modal.close()
  main.innerHTML=`<section class="wrap workspace-page ${cls}"><a class="back-link" href="#${esc(back)}">${icon('arrow-left')} Volver</a>${html}<p id="page-error" role="alert"></p></section>`
@@ -36,15 +29,15 @@ function head(){
  $('header').innerHTML=`<div class="wrap row"><a class="brand" href="#Inicio"><img src="/logodentro.png" alt="">Chamba<span>Ya!</span></a><nav>${pages.map((p,i)=>`<a href="#${p}" class="${active===p?'active':''}">${icon(['house','briefcase-business','clipboard-list','circle-user-round'][i])}${p}</a>`).join('')}</nav><div class="actions">${user?'':btn('Ingresar','login','log-in','login')}${btn('Publicar oferta','new','plus')}</div></div>`
 }
 function home(offersError=''){
- main.innerHTML=`<div class="hero"><div class="wrap hero-layout"><div class="hero-copy"><h1>¡Tu próxima<br><span>chamba</span> está aquí!</h1><p>Chamba Ya conecta a personas con oportunidades de trabajo en Bolivia. Encuentra una oferta o publica la tuya.</p><form id="search" class="search card">${icon('search')}<input aria-label="Buscar trabajo" name="q" placeholder="Puesto, empresa o categoría"><button class="btn">Buscar ${icon('arrow-right')}</button></form></div><div class="phone-column"><div class="phone" aria-label="Carrusel de imágenes"><div class="phone-camera"></div><div class="phone-screen"><div class="track"></div></div><div class="phone-home"></div></div><div class="carousel-controls"><button type="button" class="carousel-arrow" data-act="prev" aria-label="Imagen anterior">${icon('chevron-left')}</button><button type="button" class="carousel-arrow" data-act="next" aria-label="Siguiente imagen">${icon('chevron-right')}</button></div></div></div></div>
- <div class="wrap home-profiles"><aside class="profiles card"><h2>${icon('users')}Elige tu perfil</h2><div class="faces">${['Kimbin','Aby'].map(n=>`<button class="card" data-act="face:${n.toLowerCase()}"><img src="/perfil/${n.toLowerCase()}.png" alt=""><b>${n}</b></button>`).join('')}</div>${btn(user?'Mi perfil':'Crear mi perfil',user?'profile':'register','user-plus')}</aside></div>
+ main.innerHTML=`<div class="hero"><div class="wrap hero-layout"><div class="hero-copy"><span class="hero-kicker">${icon('sparkles')} Conectamos talento y oportunidades</span><h1>¡Tu próxima<br><span>chamba</span> está aquí!</h1><p>Encuentra oportunidades cerca de ti o comparte una oferta para encontrar a la persona indicada.</p><form id="search" class="search card">${icon('search')}<input aria-label="Buscar trabajo" name="q" placeholder="Puesto, empresa o categoría"><button class="btn">Buscar ${icon('arrow-right')}</button></form><div class="hero-links"><a href="#Ofertas">${icon('briefcase-business')} Explorar ofertas</a>${btn('Publicar trabajo','new','plus','hero-publish')}</div><div class="hero-benefits"><span>${icon('map-pin')} Ofertas en tu zona</span><span>${icon('users')} Conecta con personas</span></div></div><div class="phone-column"><div class="phone" aria-label="Carrusel de imágenes"><div class="phone-camera"></div><div class="phone-screen"><div class="track"></div></div><div class="phone-home"></div></div><div class="carousel-controls"><button type="button" class="carousel-arrow" data-act="prev" aria-label="Imagen anterior">${icon('chevron-left')}</button><span>Conoce Chamba Ya</span><button type="button" class="carousel-arrow" data-act="next" aria-label="Siguiente imagen">${icon('chevron-right')}</button></div></div></div></div>
+ ${user?'':`<div class="wrap home-profiles"><aside class="profiles card"><h2>${icon('users')}Elige tu perfil</h2><div class="faces">${['Kimbin','Aby'].map(n=>`<button class="card" data-act="face:${n.toLowerCase()}"><img src="/perfil/${n.toLowerCase()}.png" alt=""><b>${n}</b></button>`).join('')}</div>${btn('Crear mi perfil','register','user-plus')}</aside></div>`}
  <section class="home-map-section"><div class="wrap"><div class="row"><div><span class="eyebrow">Descubre oportunidades cerca de ti</span><h2>Ofertas en La Paz</h2><p class="map-intro">Selecciona un maletín para conocer más sobre el trabajo.</p></div>${btn('Mi ubicación','locate','locate-fixed')}</div><div id="home-map" aria-label="Mapa de ofertas de trabajo en La Paz"></div></div></section>
  <section class="wrap home-offers"><div class="row"><h2>Últimas ofertas</h2><a href="#Ofertas">Ver todas ${icon('arrow-right')}</a></div><div id="results"></div></section>`
  carousel();if(offersError)$('#results').innerHTML='<p class="empty" role="alert">'+esc(offersError)+'</p>';else results(jobs.slice(0,4));mapView('home-map',jobs)
 }
 function carousel(step=0){
  slide=(slide+step+4)%4
- $('.track').innerHTML='<button class="poster card" data-act="poster:'+slide+'">'+poster(slide)+'</button>'
+ $('.track').innerHTML='<div class="poster">'+poster(slide)+'</div>'
 }
 setInterval(()=>{if($('.track')&&!paused&&!modal.open&&!document.hidden&&!$('.phone-column').matches(':focus-within, :hover'))carousel(1)},4500)
 const categories=['Cajero','Cocinero','Guardia','Supervisor','Diseñador','Profesional','Otros','Mesero','Secretario']
@@ -64,7 +57,7 @@ let map,marker,homeMap
 function mapOfferCard({id,data:d}){
  const card=document.createElement('article')
  card.className='map-offer-card'
- card.innerHTML=`<div class="map-offer-summary">${offerImage(d,'map-offer-image')}<div><span class="map-offer-label">Oferta de trabajo</span><h3>${esc(d.puesto)}</h3><p class="map-offer-company">${esc(d.empresa)}</p></div></div><div class="map-offer-tags">${d.jornada?'<span>'+esc(d.jornada)+'</span>':''}${d.salario?'<span>Bs '+esc(d.salario)+'</span>':''}</div>${d.direccion?'<p class="map-offer-location">'+icon('map-pin')+'<span>'+esc(d.direccion)+'</span></p>':''}<button type="button" class="map-offer-button">Ver oferta ${icon('arrow-right')}</button>`
+ card.innerHTML=`<div class="map-offer-summary">${offerImage(d,'map-offer-image')}<div><span class="map-offer-label">Oferta de trabajo</span><h3>${esc(d.puesto)}</h3><p class="map-offer-company">${esc(d.empresa)}</p></div></div><div class="map-offer-body"><div class="map-offer-tags">${d.jornada?'<span>'+esc(d.jornada)+'</span>':''}${d.salario?'<span>Bs '+esc(d.salario)+'</span>':''}</div>${d.descripcion?'<p class="map-offer-description">'+esc(d.descripcion)+'</p>':''}${d.direccion?'<p class="map-offer-location">'+icon('map-pin')+'<span>'+esc(d.direccion)+'</span></p>':''}<button type="button" class="map-offer-button">Ver oferta ${icon('arrow-right')}</button></div>`
  card.querySelector('button').addEventListener('click',()=>go('Oferta/'+id))
  return card
 }
@@ -107,7 +100,7 @@ const field=(key,label,d={},type='text',optional=false)=>`<label>${label}${type=
 const photo='<label>Foto opcional · requiere Cloudinary<input type="file" name="file" accept="image/png,image/jpeg,image/webp"></label>'
 function edit(id){
  const d=jobs.find(j=>j.id===id)?.data||{}
- showPage(`<div class="page-heading"><span class="eyebrow">Conecta con talento</span><h2>${id?'Editar oferta':'Publicar una oferta'}</h2><p>Comparte los detalles para encontrar a la persona indicada.</p></div><form class="card form-panel" id="job" data-id="${id||''}"><h3>Información del trabajo</h3><div class="form-grid">${field('empresa','Empresa o negocio',d)+field('puesto','Puesto',d)}<label>Categoría${select('categoria',categories,d.categoria,'Elige categoría')}</label><label>Jornada${select('jornada',schedules,d.jornada,'Elige jornada')}</label>${field('salario','Salario en Bs (opcional)',d,'number',true)}</div>${field('descripcion','Descripción',d,'area')+field('requisitos','Requisitos',d,'area')}<h3>Ubicación</h3>${field('direccion','Dirección',d)}<p class="muted">Toca el mapa para fijar la ubicación.</p>${btn('Mi ubicación','locate','locate-fixed','btn')}<div id="pick"></div><input type="hidden" id="lat" name="lat" value="${d.lat??-16.5}"><input type="hidden" id="lng" name="lng" value="${d.lng??-68.15}"><fieldset class="whatsapp-fields"><legend>WhatsApp (opcional)</legend><label>Número de WhatsApp<div class="phone-input"><span>+591</span><input name="whatsapp" type="tel" inputmode="numeric" pattern="[67][0-9]{7}" maxlength="8" placeholder="71234567" value="${esc(d.whatsapp)}"></div></label><label>Mensaje inicial (opcional)<textarea name="saludo" maxlength="500">${esc(d.saludo)}</textarea></label><p>El número se comparte en la oferta. WhatsApp es independiente de las postulaciones de la aplicación.</p></fieldset>${id?'<p>Gestiona la galería desde la aplicación móvil.</p>':photo}<div class="form-actions"><a class="btn" href="#${id?'Oferta/'+id:'Perfil'}">Cancelar</a>${submit('Guardar oferta')}</div></form>`,id?'Oferta/'+id:'Perfil','form-page')
+ showPage(`<div class="page-heading"><span class="eyebrow">Conecta con talento</span><h2>${id?'Editar oferta':'Publicar una oferta'}</h2><p>Cuéntanos sobre el trabajo y conecta con la persona indicada.</p></div><div class="job-form-layout"><form class="card form-panel job-form" id="job" data-id="${id||''}"><section class="job-form-section"><div class="job-section-heading"><span>01</span><div><h3>Información del trabajo</h3><p>Describe la oportunidad de forma clara.</p></div></div><div class="form-grid">${field('empresa','Empresa o negocio',d)+field('puesto','Puesto',d)}<label>Categoría${select('categoria',categories,d.categoria,'Elige categoría')}</label><label>Jornada${select('jornada',schedules,d.jornada,'Elige jornada')}</label>${field('salario','Salario en Bs (opcional)',d,'number',true)}</div>${field('descripcion','Descripción',d,'area')+field('requisitos','Requisitos',d,'area')}</section><section class="job-form-section"><div class="job-section-heading"><span>02</span><div><h3>Ubicación</h3><p>Ayuda a las personas a encontrar tu oferta en el mapa.</p></div></div>${field('direccion','Dirección',d)}<p class="muted">Toca el mapa para fijar la ubicación.</p>${btn('Mi ubicación','locate','locate-fixed','btn')}<div id="pick"></div><input type="hidden" id="lat" name="lat" value="${d.lat??-16.5}"><input type="hidden" id="lng" name="lng" value="${d.lng??-68.15}"></section><section class="job-form-section"><div class="job-section-heading"><span>03</span><div><h3>Contacto e imagen</h3><p>Agrega información opcional para tu publicación.</p></div></div><fieldset class="whatsapp-fields"><legend>WhatsApp (opcional)</legend><label>Número de WhatsApp<div class="phone-input"><span>+591</span><input name="whatsapp" type="tel" inputmode="numeric" pattern="[67][0-9]{7}" maxlength="8" placeholder="71234567" value="${esc(d.whatsapp)}"></div></label><label>Mensaje inicial (opcional)<textarea name="saludo" maxlength="500">${esc(d.saludo)}</textarea></label><p>El número se comparte en la oferta. WhatsApp es independiente de las postulaciones de la aplicación.</p></fieldset>${id?'<p>Gestiona la galería desde la aplicación móvil.</p>':photo}</section><div class="form-actions"><a class="btn" href="#${id?'Oferta/'+id:'Perfil'}">Cancelar</a>${submit('Guardar oferta')}</div></form><aside class="job-tips card"><img src="/kimbinlogo.png" alt=""><span class="eyebrow">Un buen comienzo</span><h3>¡Encuentra a tu equipo!</h3><p>Comparte los detalles que ayudarán a las personas a conocer mejor tu oferta.</p><ul><li>Indica las tareas y requisitos.</li><li>Marca la ubicación en el mapa.</li><li>Revisa tus datos antes de guardar.</li></ul></aside></div>`,id?'Oferta/'+id:'Perfil','form-page')
  mapView('pick',[],d)
 }
 const pass=field('password','Contraseña',{},'password')
@@ -134,7 +127,7 @@ function profile(){
 }
 function requests(){
  const list=apps.filter(a=>tab===0?!a.recibida:a.recibida)
- main.innerHTML='<section class="wrap workspace-page"><div class="page-heading"><span class="eyebrow">Mantente al día</span><h2>Mis solicitudes</h2><p>Revisa tus postulaciones y conversaciones de entrevista.</p></div><div class="request-tabs">'+['Enviadas','Recibidas'].map((t,i)=>btn(t,'tab:'+i,'',tab===i?'btn green':'btn')).join('')+'</div><div class="request-list">'+ (list.map(a=>`<article class="card request-card"><div class="request-info"><span class="eyebrow">${a.recibida?'Postulación recibida':'Postulación enviada'}</span><h3>${esc(a.puesto)}</h3>${a.perfil?'<p>'+esc((a.perfil.nombre||'')+' '+(a.perfil.apellido||''))+'</p>':''}<span class="status status-${esc(a.status)}">${a.closed?'Finalizada · se eliminará en 24 horas':({accepted:'Aceptada',rejected:'Rechazada',pending:'Pendiente'})[a.status]||'Estado desconocido'}</span></div><div class="actions">${a.perfil?btn('Ver perfil','candidate:'+a.id,'','btn'):''}${a.status==='pending'&&a.recibida?btn('Aceptar entrevista','accepted:'+a.id)+btn('No continuar','rejected:'+a.id,'','btn'):a.status==='accepted'?btn('Abrir chat','chat:'+a.id,'message-circle'):!a.recibida&&a.status==='rejected'?btn('Eliminar','delete:'+a.id,'','btn'):''}</div></article>`).join('')||'<p class="empty">Sin solicitudes en esta sección.</p>')+'</div></section>'
+ main.innerHTML='<section class="wrap workspace-page"><div class="page-heading"><span class="eyebrow">Mantente al día</span><h2>Mis solicitudes</h2><p>Revisa tus postulaciones y conversaciones de entrevista.</p></div><div class="request-tabs">'+['Enviadas','Recibidas'].map((t,i)=>btn(t,'tab:'+i,'',tab===i?'btn green':'btn')).join('')+'</div><div class="request-list">'+ (list.map(a=>`<article class="card request-card"><div class="request-info"><span class="eyebrow">${a.recibida?'Postulación recibida':'Postulación enviada'}</span><h3>${esc(a.puesto)}</h3>${a.perfil?'<p>'+esc((a.perfil.nombre||'')+' '+(a.perfil.apellido||''))+'</p>':''}<span class="status status-${esc(a.status)}">${a.closed?'Finalizada · se eliminará en 24 horas':({accepted:'Aceptada',rejected:'Rechazada',pending:'Pendiente'})[a.status]||'Estado desconocido'}</span></div><div class="actions">${a.perfil?btn('Ver perfil','candidate:'+a.id,'','btn'):''}${a.status==='pending'&&a.recibida?btn('Aceptar entrevista','accepted:'+a.id)+btn('No continuar','rejected:'+a.id,'','btn'):a.status==='accepted'?btn('Abrir chat','chat:'+a.id,'message-circle'):!a.recibida&&a.status==='pending'?btn('Cancelar postulación','cancel:'+a.id,'x','btn danger'):!a.recibida&&a.status==='rejected'?btn('Eliminar','delete:'+a.id,'','btn'):''}</div></article>`).join('')||'<p class="empty">Sin solicitudes en esta sección.</p>')+'</div></section>'
 }
 function applicationOffer(a){
  return jobs.find(j=>j.id===a.ofertaId)?.data||{puesto:a.puesto,whatsapp:a.whatsapp,saludo:a.saludo}
@@ -163,13 +156,12 @@ function signed(u){
  if(after){const a=after;after=null;if(a.startsWith('route:'))go(a.slice(6));else action(a)}else go('Perfil')
 }
 async function action(value){
- const [op,arg]=value.split(':'),id=['tab','poster'].includes(op)?Number(arg):arg,path='applications/'+id
+ const [op,arg]=value.split(':'),id=op==='tab'?Number(arg):arg,path='applications/'+id
  if(['new','apply','wa','profile'].includes(op)&&!user){after=op==='new'?'new':op==='profile'?'route:Perfil':'detail:'+id;return go('Ingresar')}
  switch(op){
  case 'close':modal.close();after=null;break
  case 'prev':paused=true;carousel(-1);break
  case 'next':paused=true;carousel(1);break
- case 'poster':show(poster(id).replace('<img','<img class="large"'));break
  case 'face':if(!user){registrationFace='/perfil/'+arg+'.png';return go('Registro')}profileFace='/perfil/'+arg+'.png';return go('EditarPerfil')
  case 'register':return go('Registro')
  case 'login':return go('Ingresar')
@@ -199,12 +191,13 @@ async function action(value){
  case 'tab':tab=id;requests();break
  case 'candidate':go('Candidato/'+id);break
  case 'chat':go('Chat/'+id);break
- case 'end':case 'delete':case 'accepted':case 'rejected':
- if(!confirm('¿Confirmas esta acción?'))return
- if(op==='delete')await api(path,null,'DELETE')
+ case 'end':case 'delete':case 'cancel':case 'accepted':case 'rejected':
+ if(!confirm(op==='cancel'?'¿Cancelar esta postulación pendiente? Podrás postularte nuevamente más adelante.':'¿Confirmas esta acción?'))return
+ if(op==='delete'||op==='cancel')await api(path,null,'DELETE')
  else if(op==='end')await api(path+'/close-interview',{})
  else await api(path+'/status',{status:op},'PATCH')
  go('Solicitudes')
+ if(op==='cancel')notify('Postulación cancelada.',true)
  }
 }
 function editProfile(p){
