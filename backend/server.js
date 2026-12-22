@@ -49,7 +49,7 @@ api.use(rateLimit({windowMs:60000,limit:120,message:{error:'Espera un minuto'}})
  const result=await res.json().catch(()=>null)
  if(!res.ok){
  if(res.status===401&&!route.startsWith('/auth/login'))r.clearCookie('chamba',cookie)
- fail(res.status,result?.message||'La API no pudo completar la solicitud')
+ fail(res.status,result?.message||(res.status===404&&method==='DELETE'&&/^\/offers\/[^/]+$/.test(route)?'La API no admite eliminar ofertas. Actualiza y despliega la API.':'La API no pudo completar la solicitud'))
  }
  if(!result&&res.status!==204)fail(502,'Respuesta inesperada del servidor móvil')
  return result
