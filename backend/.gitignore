@@ -1,0 +1,7 @@
+node_modules/
+data/
+chamba/
+.env
+*.jpg
+check.png
+ref.png

@@ -1,0 +1,29 @@
+{
+  "name": "chamba-ya-web",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "build": "node --check server.js && node --check ../frontend/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "leaflet": "^1.9.4",
+    "lucide-static": "^1.94.0",
+    "sharp": "^0.35.6"
+  },
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
