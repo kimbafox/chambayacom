@@ -122,6 +122,7 @@ async function publish(q,r){
 }
 api.post('/offers',publish)
 api.patch('/offers/:id',publish)
+api.delete('/offers/:id',async(q,r)=>{await q.call('/offers/'+id(q.params.id),'DELETE');r.json(true)})
 api.post('/offers/:id/applications',async(q,r)=>{await q.call('/offers/'+id(q.params.id)+'/applications','POST',{});r.json(true)})
 api.get('/applications',async(q,r)=>{
  const [sent,received]=await Promise.all(['sent','received'].map(scope=>q.call('/applications?scope='+scope)))
