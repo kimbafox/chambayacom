@@ -4,7 +4,7 @@ import {once} from 'node:events'
 import {chromium} from 'playwright'
 const uid='12345678-1234-1234-1234-123456789012',jid='12345678-1234-1234-1234-123456789013'
 const user={id:uid,firstName:'Ana',lastName:'Ríos',phone:'71234567',email:'ana@example.org'}
-const offer={id:jid,publisher:{id:'12345678-1234-1234-1234-123456789016',firstName:'Eva',lastName:'Ríos'},position:'Cocinero',company:'Café',description:'Prueba',category:'COCINERO',jobType:'TEMPORAL',latitude:-16.5,longitude:-68.13,imageUrl:'/auxi.png',whatsappNumber:'71234567',whatsappMessage:'Consulta el horario.'}
+const offer={id:jid,publisher:{id:'12345678-1234-1234-1234-123456789016',firstName:'Eva',lastName:'Ríos'},position:'Cocinero',company:'Café',description:'Prueba',category:'COCINERO',jobType:'TEMPORAL',address:'Av. <Centro>',latitude:-16.5,longitude:-68.13,imageUrl:'/auxi.png',whatsappNumber:'71234567',whatsappMessage:'Consulta el horario.'}
 const offerWithoutPhoto={...offer,id:'12345678-1234-1234-1234-123456789014',position:'Guardia',latitude:-16.48,longitude:-68.23,imageUrl:'',whatsappNumber:'',whatsappMessage:''}
 const offerOutsideLaPaz={...offer,id:'12345678-1234-1234-1234-123456789015',position:'Mesero',publisher:{id:uid,firstName:'Ana',lastName:'Ríos'},latitude:-17.39,longitude:-66.16,imageUrl:''}
 const calls=[]
@@ -85,6 +85,29 @@ try{
  return rect.left>=bounds.left&&rect.right<=bounds.right&&rect.top>=bounds.top&&rect.bottom<=bounds.bottom
  })
  })
+ assert.equal(await page.locator('#home-map .job-map-marker').count(),2)
+ const mapMarker=page.getByRole('button',{name:'Ver oferta: Cocinero'})
+ assert.match(await mapMarker.locator('img').getAttribute('src'),/briefcase-business\.svg$/)
+ await mapMarker.focus()
+ await mapMarker.press('Enter')
+ const mapCard=page.locator('.map-offer-card')
+ await mapCard.waitFor()
+ assert.equal(await mapCard.locator('.map-offer-image').getAttribute('src'),'/auxi.png')
+ assert.match(await mapCard.innerText(),/Cocinero/)
+ assert.match(await mapCard.innerText(),/Café/)
+ assert.match(await mapCard.innerText(),/Temporal/)
+ assert.match(await mapCard.innerText(),/Av\. <Centro>/)
+ assert.equal(await mapCard.locator('centro').count(),0)
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await mapCard.getByRole('button',{name:'Ver oferta'}).click()
+ await page.waitForURL('**/#Oferta/'+jid)
+ await page.waitForSelector('.detail-card')
+ await page.click('a[href="#Inicio"]')
+ await page.waitForSelector('#home-map .job-map-marker')
+ await page.getByRole('button',{name:'Ver oferta: Guardia'}).click()
+ assert.match(await page.locator('.map-offer-card').innerText(),/Guardia/)
+ assert.equal(await page.locator('.map-offer-image').getAttribute('src'),'/offer-placeholder.svg')
+ await page.locator('.job-map-popup .leaflet-popup-close-button').click()
  await page.context().grantPermissions(['geolocation'])
  await page.context().setGeolocation({latitude:-17.39,longitude:-66.16})
  await page.click('.home-map-section [data-act=locate]')
@@ -95,9 +118,13 @@ try{
  assert.equal(await photo.getAttribute('src'),'/auxi.png')
  await photo.scrollIntoViewIfNeeded()
  await page.waitForFunction(()=>document.querySelector('.offer-photo')?.naturalWidth>0)
- assert.equal(await cards.nth(1).locator('.offer-photo').count(),0)
+ const defaultPhoto=cards.nth(1).locator('.offer-photo')
+ assert.equal(await defaultPhoto.getAttribute('src'),'/offer-placeholder.svg')
+ await defaultPhoto.scrollIntoViewIfNeeded()
+ await page.waitForFunction(()=>document.querySelectorAll('.home-offers .offer-photo')[1]?.naturalWidth>0)
  await page.locator('[data-act="detail:'+jid+'"]').click()
  await page.waitForSelector('.detail-card')
+ assert.equal(await page.locator('.detail-photo').getAttribute('src'),'/auxi.png')
  assert.match(await page.locator('main').innerText(),/café/i)
  assert.equal(await page.locator('main [data-act="wa:'+jid+'"]').count(),1)
  assert.equal(await page.locator('main [data-act="apply:'+jid+'"]').count(),1)
@@ -105,6 +132,7 @@ try{
  await page.waitForSelector('#results [data-act="detail:'+offerWithoutPhoto.id+'"]')
  await page.locator('[data-act="detail:'+offerWithoutPhoto.id+'"]').click()
  await page.waitForSelector('.detail-card')
+ assert.equal(await page.locator('.detail-photo').getAttribute('src'),'/offer-placeholder.svg')
  assert.equal(await page.locator('main [data-act^="wa:"]').count(),0)
  assert.equal(await page.locator('main [data-act^="apply:"]').count(),1)
  await page.click('a[href="#Inicio"]')
@@ -291,5 +319,16 @@ try{
  assert.equal(await offlineOffers.locator('.phone,#home-map,.home-profiles [data-act="register"]').count(),3)
  assert((await offlineOffers.locator('.home-offers [role="alert"]').innerText()).includes('No se pudieron cargar las ofertas'))
  await offlineOffers.close()
+ const longMap=await browser.newPage({viewport:{width:390,height:850}})
+ await longMap.route('**/api/offers',route=>route.fulfill({json:[{id:jid,data:{puesto:'Puesto '.repeat(20),empresa:'Empresa '.repeat(15),direccion:'Direccion '.repeat(30),jornada:'Temporal',lat:-16.5,lng:-68.13}}]}))
+ await longMap.goto(url)
+ await longMap.locator('.job-map-marker').click()
+ const longPopup=longMap.locator('.job-map-popup')
+ await longPopup.waitFor()
+ await longMap.waitForTimeout(500)
+ const popupBounds=await longPopup.boundingBox(),mapBounds=await longMap.locator('#home-map').boundingBox()
+ assert(popupBounds.height<mapBounds.height)
+ assert(await longMap.locator('.map-offer-button').isVisible())
+ await longMap.close()
  console.log('Interfaz OK')
 }finally{await browser?.close();server.close();mock.close()}

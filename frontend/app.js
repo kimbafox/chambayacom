@@ -38,7 +38,7 @@ function head(){
 function home(offersError=''){
  main.innerHTML=`<div class="hero"><div class="wrap hero-layout"><div class="hero-copy"><h1>¡Tu próxima<br><span>chamba</span> está aquí!</h1><p>Chamba Ya conecta a personas con oportunidades de trabajo en Bolivia. Encuentra una oferta o publica la tuya.</p><form id="search" class="search card">${icon('search')}<input aria-label="Buscar trabajo" name="q" placeholder="Puesto, empresa o categoría"><button class="btn">Buscar ${icon('arrow-right')}</button></form></div><div class="phone-column"><div class="phone" aria-label="Carrusel de imágenes"><div class="phone-camera"></div><div class="phone-screen"><div class="track"></div></div><div class="phone-home"></div></div><div class="carousel-controls"><button type="button" class="carousel-arrow" data-act="prev" aria-label="Imagen anterior">${icon('chevron-left')}</button><button type="button" class="carousel-arrow" data-act="next" aria-label="Siguiente imagen">${icon('chevron-right')}</button></div></div></div></div>
  <div class="wrap home-profiles"><aside class="profiles card"><h2>${icon('users')}Elige tu perfil</h2><div class="faces">${['Kimbin','Aby'].map(n=>`<button class="card" data-act="face:${n.toLowerCase()}"><img src="/perfil/${n.toLowerCase()}.png" alt=""><b>${n}</b></button>`).join('')}</div>${btn(user?'Mi perfil':'Crear mi perfil',user?'profile':'register','user-plus')}</aside></div>
- <section class="home-map-section"><div class="wrap"><div class="row"><h2>Ofertas en La Paz</h2>${btn('Mi ubicación','locate','locate-fixed')}</div><div id="home-map"></div></div></section>
+ <section class="home-map-section"><div class="wrap"><div class="row"><div><span class="eyebrow">Descubre oportunidades cerca de ti</span><h2>Ofertas en La Paz</h2><p class="map-intro">Selecciona un maletín para conocer más sobre el trabajo.</p></div>${btn('Mi ubicación','locate','locate-fixed')}</div><div id="home-map" aria-label="Mapa de ofertas de trabajo en La Paz"></div></div></section>
  <section class="wrap home-offers"><div class="row"><h2>Últimas ofertas</h2><a href="#Ofertas">Ver todas ${icon('arrow-right')}</a></div><div id="results"></div></section>`
  carousel();if(offersError)$('#results').innerHTML='<p class="empty" role="alert">'+esc(offersError)+'</p>';else results(jobs.slice(0,4));mapView('home-map',jobs)
 }
@@ -50,8 +50,9 @@ setInterval(()=>{if($('.track')&&!paused&&!modal.open&&!document.hidden&&!$('.ph
 const categories=['Cajero','Cocinero','Guardia','Supervisor','Diseñador','Profesional','Otros','Mesero','Secretario']
 const schedules=['Tiempo completo','Medio tiempo','Temporal']
 const select=(name,list,v,first)=>`<select aria-label="${first}" name="${name}"><option value="">${first}</option>${list.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')}</select>`
+const offerImage=(d,cls)=>`<img class="${cls}" src="${esc(d.foto||'/offer-placeholder.svg')}" alt="${d.foto?'Imagen de la oferta: '+esc(d.puesto):'Imagen predeterminada de oferta'}" loading="lazy">`
 function results(list){
- $('#results').innerHTML=list.map(({id,data:d,owner})=>`<article class="card offer-card">${d.foto?'<img class="offer-photo" src="'+esc(d.foto)+'" alt="Imagen de la oferta: '+esc(d.puesto)+'" loading="lazy">':''}<div class="offer-content"><div class="offer-heading"><div><span class="eyebrow">${esc(d.empresa)}</span><h3>${esc(d.puesto)}</h3></div>${user&&owner===user.id?'<span class="tag">Tu oferta</span>':''}</div><div class="tags"><span class="tag">${esc(d.categoria)}</span><span class="tag">${esc(d.jornada)}</span>${d.salario?'<span class="tag">Bs '+esc(d.salario)+'</span>':''}</div><p>${esc((d.descripcion||'').slice(0,150))}</p><p class="muted location">${icon('map-pin')} ${esc(d.direccion)}</p><div class="actions">${btn('Ver oferta','detail:'+id,'arrow-right','btn')}${user&&owner===user.id?btn('Editar','edit:'+id,'pencil','btn')+btn('Eliminar','retire:'+id,'trash-2','btn danger'):''}</div></div></article>`).join('')||'<p class="empty">'+(jobs.length?'Sin resultados. Prueba otros filtros.':'Todavía no hay ofertas. Publica la primera oportunidad.')+'</p>'
+ $('#results').innerHTML=list.map(({id,data:d,owner})=>`<article class="card offer-card">${offerImage(d,'offer-photo')}<div class="offer-content"><div class="offer-heading"><div><span class="eyebrow">${esc(d.empresa)}</span><h3>${esc(d.puesto)}</h3></div>${user&&owner===user.id?'<span class="tag">Tu oferta</span>':''}</div><div class="tags"><span class="tag">${esc(d.categoria)}</span><span class="tag">${esc(d.jornada)}</span>${d.salario?'<span class="tag">Bs '+esc(d.salario)+'</span>':''}</div><p>${esc((d.descripcion||'').slice(0,150))}</p><p class="muted location">${icon('map-pin')} ${esc(d.direccion)}</p><div class="actions">${btn('Ver oferta','detail:'+id,'arrow-right','btn')}${user&&owner===user.id?btn('Editar','edit:'+id,'pencil','btn')+btn('Eliminar','retire:'+id,'trash-2','btn danger'):''}</div></div></article>`).join('')||'<p class="empty">'+(jobs.length?'Sin resultados. Prueba otros filtros.':'Todavía no hay ofertas. Publica la primera oportunidad.')+'</p>'
 }
 function offers(){
  main.innerHTML=`<section class="wrap workspace-page"><div class="page-heading"><span class="eyebrow">Encuentra tu próxima oportunidad</span><h2>Ofertas de trabajo</h2><p>Explora las vacantes y encuentra una que se ajuste a ti.</p></div><form class="filters card box" id="filters"><input name="q" aria-label="Buscar" placeholder="Puesto o empresa" value="${esc(search)}">${select('cat',categories,cat,'Categoría')}${select('hours',schedules,hours,'Jornada')}${submit('Buscar')}${btn('Limpiar','clear','x','btn')}</form><div id="results"></div></section>`
@@ -60,6 +61,13 @@ function offers(){
 }
 const laPazBounds=L.latLngBounds([[-16.70,-68.30],[-16.35,-67.95]])
 let map,marker,homeMap
+function mapOfferCard({id,data:d}){
+ const card=document.createElement('article')
+ card.className='map-offer-card'
+ card.innerHTML=`<div class="map-offer-summary">${offerImage(d,'map-offer-image')}<div><span class="map-offer-label">Oferta de trabajo</span><h3>${esc(d.puesto)}</h3><p class="map-offer-company">${esc(d.empresa)}</p></div></div><div class="map-offer-tags">${d.jornada?'<span>'+esc(d.jornada)+'</span>':''}${d.salario?'<span>Bs '+esc(d.salario)+'</span>':''}</div>${d.direccion?'<p class="map-offer-location">'+icon('map-pin')+'<span>'+esc(d.direccion)+'</span></p>':''}<button type="button" class="map-offer-button">Ver oferta ${icon('arrow-right')}</button>`
+ card.querySelector('button').addEventListener('click',()=>go('Oferta/'+id))
+ return card
+}
 function mapView(id,list=[],d={}){
  const point=[Number(d.lat??-16.5),Number(d.lng??-68.15)]
  map=L.map(id,id==='home-map'?{maxBoundsViscosity:1}:{}).setView(point,13)
@@ -77,7 +85,12 @@ function mapView(id,list=[],d={}){
  map.on('click',e=>place(e.latlng))
  }else{
  const located=list.filter(j=>j.data.lat!==null&&j.data.lat!==''&&j.data.lng!==null&&j.data.lng!==''&&Number.isFinite(Number(j.data.lat))&&Number.isFinite(Number(j.data.lng))&&Math.abs(Number(j.data.lat))<=90&&Math.abs(Number(j.data.lng))<=180&&(id!=='home-map'||laPazBounds.contains([+j.data.lat,+j.data.lng])))
- located.forEach(j=>L.marker([+j.data.lat,+j.data.lng]).addTo(map).bindTooltip(esc(j.data.puesto)).on('click',()=>detail(j.id)))
+ const jobIcon=L.divIcon({className:'job-map-marker',html:icon('briefcase-business'),iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-25]})
+ located.forEach(j=>{
+  const jobMarker=L.marker([+j.data.lat,+j.data.lng],{icon:jobIcon,title:'Ver oferta: '+j.data.puesto})
+  jobMarker.on('add',()=>jobMarker.getElement().setAttribute('aria-label','Ver oferta: '+j.data.puesto))
+  jobMarker.bindPopup(()=>mapOfferCard(j),{className:'job-map-popup',maxWidth:260,autoPanPadding:[18,18]}).addTo(map)
+ })
  if(located.length)map.fitBounds(located.map(j=>[+j.data.lat,+j.data.lng]),{maxZoom:15,padding:[25,25]})
  }
 }
@@ -88,7 +101,7 @@ function place(p){
 function detail(id){
  const j=jobs.find(j=>j.id===id),d=j.data
  const own=user&&j.owner===user.id
- showPage(`<article class="card detail-card"><div class="detail-header"><span class="eyebrow">${esc(d.empresa)}</span><h2>${esc(d.puesto)}</h2><div class="tags"><span class="tag">${esc(d.categoria)}</span><span class="tag">${esc(d.jornada)}</span>${d.salario?'<span class="tag">Bs '+esc(d.salario)+'</span>':''}</div></div>${d.foto?'<img class="detail-photo" src="'+esc(d.foto)+'" alt="Imagen de la oferta">':''}<div class="detail-body"><h3>Sobre el trabajo</h3><p>${esc(d.descripcion)}</p><h3>Requisitos</h3><p>${esc(d.requisitos)}</p><h3>Ubicación</h3><p>${esc(d.direccion)}</p><a class="text-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+d.lat}&mlon=${+d.lng}">${icon('map-pin')} Ver ubicación</a><p class="muted">Publicó ${esc(j.nombre+' '+j.apellido)}</p><div class="actions">${own?btn('Editar','edit:'+id,'pencil','btn')+btn('Eliminar publicación','retire:'+id,'trash-2','btn danger'):(d.whatsapp?btn('Escribir por WhatsApp','wa:'+id,'message-circle','btn'):'')+btn('Postularse por la aplicación','apply:'+id)}</div>${d.whatsapp&&!own?'<p class="muted">WhatsApp no registra una postulación en la aplicación.</p>':''}</div></article>`,'Ofertas','detail-page')
+ showPage(`<article class="card detail-card"><div class="detail-header"><span class="eyebrow">${esc(d.empresa)}</span><h2>${esc(d.puesto)}</h2><div class="tags"><span class="tag">${esc(d.categoria)}</span><span class="tag">${esc(d.jornada)}</span>${d.salario?'<span class="tag">Bs '+esc(d.salario)+'</span>':''}</div></div>${offerImage(d,'detail-photo')}<div class="detail-body"><h3>Sobre el trabajo</h3><p>${esc(d.descripcion)}</p><h3>Requisitos</h3><p>${esc(d.requisitos)}</p><h3>Ubicación</h3><p>${esc(d.direccion)}</p><a class="text-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+d.lat}&mlon=${+d.lng}">${icon('map-pin')} Ver ubicación</a><p class="muted">Publicó ${esc(j.nombre+' '+j.apellido)}</p><div class="actions">${own?btn('Editar','edit:'+id,'pencil','btn')+btn('Eliminar publicación','retire:'+id,'trash-2','btn danger'):(d.whatsapp?btn('Escribir por WhatsApp','wa:'+id,'message-circle','btn'):'')+btn('Postularse por la aplicación','apply:'+id)}</div>${d.whatsapp&&!own?'<p class="muted">WhatsApp no registra una postulación en la aplicación.</p>':''}</div></article>`,'Ofertas','detail-page')
 }
 const field=(key,label,d={},type='text',optional=false)=>`<label>${label}${type==='area'?'<textarea maxlength="2000" name="'+key+'" '+(optional?'':'required')+'>'+esc(d[key])+'</textarea>':`<input name="${key}" type="${type}" value="${esc(d[key])}" ${optional?'':'required'} ${type==='tel'?'pattern="[67][0-9]{7}"':''}>`}</label>`
 const photo='<label>Foto opcional · requiere Cloudinary<input type="file" name="file" accept="image/png,image/jpeg,image/webp"></label>'

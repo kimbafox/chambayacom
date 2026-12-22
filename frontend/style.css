@@ -46,7 +46,9 @@ nav a.active:before{content:'';position:absolute;inset:3px 0;background:var(--li
 .home-profiles .profiles>.btn{width:auto;margin:0 0 0 auto}
 .home-offers{padding-top:38px!important}
 .home-map-section{padding:30px 0 48px;background:#efffdc}
-.home-map-section .row{margin-bottom:18px}
+.home-map-section .row{margin-bottom:18px;gap:18px}
+.home-map-section h2{margin:6px 0}
+.map-intro{margin:0;color:#52644b}
 .hero:before,.profiles:before{content:'';position:absolute;inset:0;background:radial-gradient(#18690055 1.35px,transparent 1.6px) 0 0/8px 8px;mask-image:linear-gradient(110deg,black,transparent 25% 74%,black);pointer-events:none}
 .scene{position:relative;padding:52px 0 55px}
 .fox{position:absolute;right:4%;height:117%;top:3%;transform:rotate(6deg);filter:drop-shadow(5px 4px white) drop-shadow(-4px -3px white)}
@@ -119,6 +121,30 @@ dialog h2{padding-right:36px}
 #notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:black;color:white;padding:14px;border-radius:10px;z-index:2000}
 #map,#home-map,#pick{height:420px;border:var(--line);border-radius:12px;margin:18px 0}
 #pick{height:250px}.leaflet-container a{display:inline;padding:0}
+#home-map{border-radius:18px;box-shadow:5px 5px var(--ink);background:#dcebd6}
+.job-map-marker{display:grid;place-items:center;background:var(--lime);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 4px 0 var(--ink);transition:background .15s,box-shadow .15s}
+.job-map-marker .ico{width:24px;height:24px}
+.job-map-marker:hover,.job-map-marker:focus-visible{background:#d2ff90;box-shadow:4px 5px 0 var(--ink);outline:3px solid white;outline-offset:2px}
+.job-map-popup .leaflet-popup-content-wrapper{border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px var(--ink);overflow:hidden}
+.job-map-popup .leaflet-popup-content{width:230px!important;margin:0;font:14px Nun,Arial,sans-serif}
+.job-map-popup .leaflet-popup-tip{border:2px solid var(--ink);box-shadow:none}
+.job-map-popup a.leaflet-popup-close-button{top:8px;right:9px;color:#424d3c;font-size:22px}
+.map-offer-card{padding:18px;overflow-wrap:anywhere}
+.map-offer-summary{display:flex;align-items:flex-start;gap:10px}
+.map-offer-summary>div{min-width:0}
+.map-offer-image{width:62px;height:62px;flex:none;object-fit:cover;border:2px solid var(--ink);border-radius:9px;background:#efffdc}
+.map-offer-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#547a29}
+.map-offer-card h3{font-size:27px;margin:5px 20px 2px 0}
+.map-offer-card h3,.map-offer-company,.map-offer-location span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.job-map-popup .map-offer-card p{margin:0}
+.map-offer-company{color:#586256}
+.map-offer-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.map-offer-tags span{background:#eff8e6;border-radius:20px;padding:4px 9px;font-size:11px}
+.job-map-popup .map-offer-location{display:flex;align-items:flex-start;gap:6px;color:#586256;margin:10px 0;font-size:12px}
+.map-offer-location .ico{width:15px;height:15px;margin-top:2px}
+.map-offer-button{width:100%;margin-top:12px;padding:9px 12px;background:var(--lime);border:2px solid var(--ink);border-radius:9px;box-shadow:2px 2px var(--ink);font-size:13px}
+.map-offer-button .ico{width:16px;height:16px}
+.map-offer-button:hover{background:#d2ff90;color:var(--ink)}
 .avatar{width:48px;height:48px;object-fit:cover;border-radius:50%;border:2px solid}
 .offer-photo{display:block;width:100%;max-height:260px;object-fit:contain;background:#f5f7f3;border-radius:9px;margin-bottom:16px}
 .cover{width:100%;max-height:300px;object-fit:contain}
